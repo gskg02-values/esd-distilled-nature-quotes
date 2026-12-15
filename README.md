@@ -1,8 +1,8 @@
 # 🌱 Distilled Nature Quotes (`esd-distilled-nature-quotes`)
 
-> **Most observe nature. We decode it.**
+> **Most observe nature. We decode its Blueprint.**
 >
-> *These reflections are not written to praise nature's scenic beauty — they are written for a cause: to cultivate **Green Thinking** and build practical **Green Skills** by reading living ecosystems as an engineering, ethical, and sustainability manual.*
+> *These reflections are not written to praise nature's scenic beauty — they are written for a cause: to cultivate **Green Thinking** and build practical **Green Skills** by reading living ecosystems as an engineering, ethical and sustainability manual.*
 
 🌐 **Live Open-Access Archive:** [https://gskg02-values.github.io/esd-distilled-nature-quotes/](https://gskg02-values.github.io/esd-distilled-nature-quotes/)
 🏛️ **Initiative:** *Beyond Sustainability — The Continuity* (`FOR PLANET • FOR FUTURE • FOR LEGACY • FOR CONTINUITY`)
