@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gskg02-values.github.io/esd-distilled-nature-quotes/sitemap.xml
