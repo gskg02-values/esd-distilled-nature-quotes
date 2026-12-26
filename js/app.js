@@ -1,9 +1,38 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const quotes = Array.isArray(DISTILLED_QUOTES) ? DISTILLED_QUOTES : [];
-  const sdgLookup = typeof UN_SDGS === "object" && UN_SDGS !== null ? UN_SDGS : {};
-  const images = Array.isArray(HERO_IMAGES) && HERO_IMAGES.length > 0
+  const defaultQuotes = Array.isArray(typeof DISTILLED_QUOTES !== "undefined" ? DISTILLED_QUOTES : null)
+    ? DISTILLED_QUOTES
+    : [];
+  const defaultImages = (typeof HERO_IMAGES !== "undefined" && Array.isArray(HERO_IMAGES) && HERO_IMAGES.length > 0)
     ? HERO_IMAGES
     : ["assets/images/hero-image-1.jpg"];
+  const sdgLookup = (typeof UN_SDGS === "object" && UN_SDGS !== null) ? UN_SDGS : {};
+
+  // Build volume manifest (falls back gracefully to single Vol 1 if volumes.js is absent)
+  const volumeList = (typeof VOLUMES !== "undefined" && Array.isArray(VOLUMES) && VOLUMES.length > 0)
+    ? VOLUMES
+    : [
+        {
+          id: "vol-1",
+          label: "Vol 1",
+          title: "Original Collection",
+          subtitle: "Observations decoded from living systems — aligned with UN Sustainable Development Goals and Education for Sustainable Development (ESD).",
+          inline: true,
+          count: defaultQuotes.length,
+          images: defaultImages
+        }
+      ];
+
+  // Caches
+  const volumeCache = new Map();
+  const inflightVolumeLoads = new Map();
+  const imageStatusCache = new Map(); // src -> "ok" | "fail"
+
+  // Seed inline volume (Vol 1) immediately from js/datas.js
+  volumeList.forEach((vol) => {
+    if (vol.inline) {
+      volumeCache.set(vol.id, defaultQuotes);
+    }
+  });
 
   // Set Main 1920x1080 Hero Banner Image if configured in datas.js
   const mainBannerBg = document.getElementById("main-banner-bg");
@@ -11,7 +40,18 @@ document.addEventListener("DOMContentLoaded", () => {
     mainBannerBg.style.backgroundImage = `url('${MAIN_BANNER_IMAGE}')`;
   }
 
-  // Inject Live Quote Counter directly below top-right banner tabs (no index.html edit needed)
+  // Compute total quote count across all volumes without eagerly downloading lazy files
+  function getGrandTotalCount() {
+    return volumeList.reduce((sum, vol) => {
+      if (volumeCache.has(vol.id)) {
+        return sum + volumeCache.get(vol.id).length;
+      }
+      return sum + (typeof vol.count === "number" && vol.count > 0 ? vol.count : 0);
+    }, 0);
+  }
+
+  // Inject / Update Live Quote Counter directly below top-right banner tabs
+  let counterAnimatedOnce = false;
   function mountBannerLiveCounter(totalCount) {
     const bannerTabs = document.querySelector(".banner-tabs");
     if (!bannerTabs || !bannerTabs.parentNode) return;
@@ -30,8 +70,6 @@ document.addEventListener("DOMContentLoaded", () => {
       counterEl.id = "banner-live-counter";
       counterEl.href = "#all-quotes";
       counterEl.className = "banner-live-counter";
-      counterEl.title = `Explore all ${totalCount.toLocaleString()} distilled quotes in the live archive`;
-      counterEl.setAttribute("aria-label", `${totalCount} distilled quotes in the live archive`);
       counterEl.innerHTML = `
         <span class="live-pulse-dot" aria-hidden="true"></span>
         <span id="live-quote-count" class="live-counter-num">0</span>
@@ -40,17 +78,22 @@ document.addEventListener("DOMContentLoaded", () => {
       rightStack.appendChild(counterEl);
     }
 
+    counterEl.title = `Explore all ${totalCount.toLocaleString()} distilled quotes across ${volumeList.length} volumes`;
+    counterEl.setAttribute("aria-label", `${totalCount} distilled quotes in the live archive`);
+
     const numEl = counterEl.querySelector("#live-quote-count");
     if (!numEl) return;
 
     const prefersReducedMotion =
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (prefersReducedMotion || totalCount <= 0) {
+    if (counterAnimatedOnce || prefersReducedMotion || totalCount <= 0) {
       numEl.textContent = totalCount.toLocaleString();
+      counterAnimatedOnce = true;
       return;
     }
 
+    counterAnimatedOnce = true;
     const duration = 850;
     const startTime = performance.now();
 
@@ -79,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".banner-tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.getAttribute("data-tab");
-      const entry = typeof TAB_CONTENT === "object" && TAB_CONTENT[key] ? TAB_CONTENT[key] : null;
+      const entry = (typeof TAB_CONTENT === "object" && TAB_CONTENT[key]) ? TAB_CONTENT[key] : null;
       if (!entry) return;
 
       modalKicker.textContent = entry.kicker || "DISTILLED NATURE QUOTES";
@@ -104,29 +147,49 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // State
+  let activeVolume = volumeList[0];
+  let activeVolumeId = activeVolume.id;
+  let quotes = volumeCache.get(activeVolume.id) || [];
+  let images = (Array.isArray(activeVolume.images) && activeVolume.images.length > 0)
+    ? activeVolume.images
+    : defaultImages;
   let currentQuoteIndex = 0;
   let currentBgIndex = 0;
   let activeLayer = "a";
+  let bgLoadToken = 0;
+  let lastAppliedBgSrc = "";
   let selectedTheme = "ALL";
   let selectedSdg = "ALL";
   let searchQuery = "";
+  let langMode = "both"; // "both" | "en" | "ta"
 
-  // Quote Slide & Archive Elements
+  // DOM Elements
+  const volumeTabsContainer = document.getElementById("volume-tabs");
   const bgLayerA = document.getElementById("bg-layer-a");
   const bgLayerB = document.getElementById("bg-layer-b");
   const glassLens = document.getElementById("glass-lens");
   const slideIndicator = document.getElementById("slide-indicator");
   const totalCountNav = document.getElementById("total-count-nav");
+  const archiveSubtitle = document.getElementById("archive-subtitle");
+  const langToggleBar = document.getElementById("lang-toggle-bar");
   const heroNumber = document.getElementById("hero-number");
   const heroPrinciple = document.getElementById("hero-principle");
   const heroQuote = document.getElementById("hero-quote");
+  const heroBilingualDivider = document.getElementById("hero-bilingual-divider");
+  const heroQuoteTa = document.getElementById("hero-quote-ta");
   const heroObservation = document.getElementById("hero-observation");
+  const prevBtn = document.getElementById("prev-btn");
+  const nextBtn = document.getElementById("next-btn");
+  const randomBtn = document.getElementById("random-btn");
+  const copyBtn = document.getElementById("copy-btn");
+  const jumpBtn = document.getElementById("jump-btn");
+  const switchBgBtn = document.getElementById("switch-bg-btn");
   const quotesGrid = document.getElementById("quotes-grid");
   const searchInput = document.getElementById("search-input");
   const jumpInput = document.getElementById("jump-input");
   const copyFeedback = document.getElementById("copy-feedback");
 
-  // Dynamically add clickable UN SDG pill to Hero Quote meta bar (no index.html edit needed)
+  // Dynamically add clickable UN SDG pill to Hero Quote meta bar
   let heroSdgBadge = document.getElementById("hero-sdg-badge");
   const quoteMeta = document.querySelector(".quote-meta");
   if (!heroSdgBadge && quoteMeta) {
@@ -167,6 +230,16 @@ document.addEventListener("DOMContentLoaded", () => {
     return item.theme || item.principle || "Distilled Value";
   }
 
+  function getQuoteTa(item) {
+    if (!item) return "";
+    const ta = item.quoteTa || item.tamil || "";
+    return typeof ta === "string" ? ta.trim() : "";
+  }
+
+  function volumeHasBilingual(arr) {
+    return Array.isArray(arr) && arr.some((item) => getQuoteTa(item) !== "");
+  }
+
   function getItemSdgs(item) {
     if (Array.isArray(item.sdgs) && item.sdgs.length > 0) return item.sdgs;
     if (item.primarySdg) return [item.primarySdg];
@@ -184,11 +257,68 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getSdgScope(code) {
-    return sdgLookup[code] && sdgLookup[code].scope ? sdgLookup[code].scope : "";
+    return (sdgLookup[code] && sdgLookup[code].scope) ? sdgLookup[code].scope : "";
   }
 
-  function setBackgroundImage(imgIndex) {
-    const src = images[imgIndex % images.length];
+  function buildHash(volId, quoteNum) {
+    if (volId === volumeList[0].id) {
+      return `#quote-${quoteNum}`;
+    }
+    return quoteNum ? `#${volId}-quote-${quoteNum}` : `#${volId}`;
+  }
+
+  function setHeroControlsDisabled(disabled) {
+    [prevBtn, nextBtn, randomBtn, copyBtn, jumpBtn, jumpInput].forEach((el) => {
+      if (el) el.disabled = disabled;
+    });
+  }
+
+  // Lazy-loading Volume JS Scripts via <script> injection (works on https:// and file://)
+  function loadVolumeData(vol) {
+    if (volumeCache.has(vol.id)) {
+      return Promise.resolve(volumeCache.get(vol.id));
+    }
+    if (!vol.file) {
+      volumeCache.set(vol.id, []);
+      return Promise.resolve([]);
+    }
+    if (inflightVolumeLoads.has(vol.id)) {
+      return inflightVolumeLoads.get(vol.id);
+    }
+
+    const promise = new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = vol.file;
+      script.async = true;
+
+      script.onload = () => {
+        const store = (window.VOLUMES_DATA && typeof window.VOLUMES_DATA === "object")
+          ? window.VOLUMES_DATA
+          : {};
+        const loaded = Array.isArray(store[vol.id]) ? store[vol.id] : [];
+        volumeCache.set(vol.id, loaded);
+        inflightVolumeLoads.delete(vol.id);
+        resolve(loaded);
+      };
+
+      script.onerror = () => {
+        volumeCache.set(vol.id, []);
+        inflightVolumeLoads.delete(vol.id);
+        resolve([]);
+      };
+
+      document.head.appendChild(script);
+    });
+
+    inflightVolumeLoads.set(vol.id, promise);
+    return promise;
+  }
+
+  // Lazy Backdrop Loader: rotates cleanly every 5 quotes, preloads only the next image, and falls back smoothly
+  function applyBackdropUrl(src) {
+    if (!src || src === lastAppliedBgSrc) return;
+    lastAppliedBgSrc = src;
+
     const incoming = activeLayer === "a" ? bgLayerB : bgLayerA;
     const outgoing = activeLayer === "a" ? bgLayerA : bgLayerB;
 
@@ -202,17 +332,258 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function preloadSingleImage(src) {
+    if (!src || imageStatusCache.has(src)) return;
+    const pre = new Image();
+    pre.onload = () => imageStatusCache.set(src, "ok");
+    pre.onerror = () => imageStatusCache.set(src, "fail");
+    pre.src = src;
+  }
+
+  function setBackgroundImage(imgIndex) {
+    const token = ++bgLoadToken;
+    const candidates = [];
+
+    // 1. Active volume's valid images rotated by imgIndex
+    const workingImages = images.filter((src) => imageStatusCache.get(src) !== "fail");
+    for (let i = 0; i < workingImages.length; i++) {
+      const idx = (imgIndex + i) % workingImages.length;
+      if (!candidates.includes(workingImages[idx])) candidates.push(workingImages[idx]);
+    }
+
+    // 2. Fallback to Vol 1 images rotated by imgIndex (if Vol 2/3 images aren't added yet)
+    for (let i = 0; i < defaultImages.length; i++) {
+      const idx = (imgIndex + i) % defaultImages.length;
+      if (!candidates.includes(defaultImages[idx])) candidates.push(defaultImages[idx]);
+    }
+
+    const preloadPool = workingImages.length > 0 ? workingImages : defaultImages;
+
+    function tryNext(pos) {
+      if (token !== bgLoadToken || pos >= candidates.length) return;
+      const src = candidates[pos];
+      if (imageStatusCache.get(src) === "fail") {
+        tryNext(pos + 1);
+        return;
+      }
+
+      if (imageStatusCache.get(src) === "ok") {
+        applyBackdropUrl(src);
+        if (preloadPool.length > 1) {
+          preloadSingleImage(preloadPool[(imgIndex + 1) % preloadPool.length]);
+        }
+        return;
+      }
+
+      const loader = new Image();
+      loader.onload = () => {
+        imageStatusCache.set(src, "ok");
+        if (token !== bgLoadToken) return;
+        applyBackdropUrl(src);
+        if (preloadPool.length > 1) {
+          preloadSingleImage(preloadPool[(imgIndex + 1) % preloadPool.length]);
+        }
+      };
+      loader.onerror = () => {
+        imageStatusCache.set(src, "fail");
+        if (token !== bgLoadToken) return;
+        tryNext(pos + 1);
+      };
+      loader.src = src;
+    }
+
+    tryNext(0);
+  }
+
+  // Render Volume Tabs inside .site-header
+  function renderVolumeTabs() {
+    if (!volumeTabsContainer) return;
+    volumeTabsContainer.innerHTML = "";
+
+    volumeList.forEach((vol) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isActive = vol.id === activeVolumeId;
+      const knownCount = volumeCache.has(vol.id)
+        ? volumeCache.get(vol.id).length
+        : (vol.count || 0);
+      const isEmptyFuture = knownCount === 0 && !vol.inline;
+
+      btn.className = `volume-tab-btn${isActive ? " active" : ""}${isEmptyFuture ? " is-upcoming" : ""}`;
+      btn.dataset.volumeId = vol.id;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(isActive));
+      btn.textContent = vol.label;
+      btn.title = knownCount > 0
+        ? `${vol.label} — ${vol.title} (${knownCount} quotes)`
+        : `${vol.label} — ${vol.title}`;
+
+      btn.addEventListener("click", () => switchVolume(vol.id, 0, true));
+      volumeTabsContainer.appendChild(btn);
+    });
+  }
+
+  function updateVolumeTabsUI() {
+    if (!volumeTabsContainer) return;
+    volumeTabsContainer.querySelectorAll(".volume-tab-btn").forEach((btn) => {
+      const isActive = btn.dataset.volumeId === activeVolumeId;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
+  }
+
+  // Bilingual Display Toggle Sync (Hero bar + Archive bar)
+  function syncLanguageToggles() {
+    const showToggle = volumeHasBilingual(quotes);
+    if (langToggleBar) langToggleBar.hidden = !showToggle;
+
+    document.querySelectorAll(".lang-toggle-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.langMode === langMode);
+    });
+  }
+
+  function setLangMode(mode) {
+    if (mode !== "both" && mode !== "en" && mode !== "ta") return;
+    langMode = mode;
+    syncLanguageToggles();
+    if (quotes.length > 0) {
+      renderHeroQuote(currentQuoteIndex, false);
+    }
+    renderArchive();
+  }
+
+  if (langToggleBar) {
+    langToggleBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-lang-mode]");
+      if (!btn) return;
+      setLangMode(btn.dataset.langMode);
+    });
+  }
+
+  // Switch Active Volume (with lazy loading of JS data + lazy image swap)
+  async function switchVolume(volId, startIdx = 0, updateHash = false) {
+    const vol = volumeList.find((v) => v.id === volId);
+    if (!vol) return;
+
+    activeVolume = vol;
+    activeVolumeId = vol.id;
+    updateVolumeTabsUI();
+
+    // Show clean loading state if JS file hasn't been fetched yet
+    if (!volumeCache.has(vol.id)) {
+      heroNumber.textContent = vol.label;
+      heroPrinciple.textContent = vol.title || "Loading Volume";
+      if (heroSdgBadge) heroSdgBadge.hidden = true;
+      heroQuote.hidden = false;
+      heroQuote.textContent = `Loading ${vol.label}...`;
+      if (heroBilingualDivider) heroBilingualDivider.hidden = true;
+      if (heroQuoteTa) heroQuoteTa.hidden = true;
+      heroObservation.textContent = "Fetching quotes on demand...";
+      setHeroControlsDisabled(true);
+    }
+
+    const loadedQuotes = await loadVolumeData(vol);
+    if (activeVolumeId !== vol.id) return; // guard against rapid tab clicks
+
+    quotes = loadedQuotes;
+    images = (Array.isArray(vol.images) && vol.images.length > 0) ? vol.images : defaultImages;
+    selectedTheme = "ALL";
+    selectedSdg = "ALL";
+    searchQuery = "";
+    if (searchInput) searchInput.value = "";
+
+    // Update archive subtitle & live counters
+    if (archiveSubtitle && vol.subtitle) {
+      archiveSubtitle.textContent = vol.subtitle;
+    }
+    if (totalCountNav) totalCountNav.textContent = quotes.length;
+    mountBannerLiveCounter(getGrandTotalCount());
+    renderVolumeTabs();
+
+    // Reset jump bar
+    if (quotes.length > 0) {
+      setHeroControlsDisabled(false);
+      jumpInput.max = quotes.length;
+      jumpInput.placeholder = `1 - ${quotes.length}`;
+    } else {
+      setHeroControlsDisabled(true);
+      jumpInput.value = "";
+      jumpInput.placeholder = "—";
+    }
+
+    // Load Volume's own first backdrop image lazily
+    const safeIdx = quotes.length > 0 ? Math.max(0, Math.min(quotes.length - 1, startIdx)) : 0;
+    const initialBgIdx = images.length > 0 ? Math.floor(safeIdx / 5) % images.length : 0;
+    currentBgIndex = initialBgIdx;
+    setBackgroundImage(initialBgIdx);
+
+    syncLanguageToggles();
+    renderHeroQuote(safeIdx, updateHash);
+    buildFilterBar();
+    renderArchive();
+
+    if (updateHash) {
+      const targetHash = quotes.length > 0 ? buildHash(vol.id, safeIdx + 1) : `#${vol.id}`;
+      history.replaceState(null, "", targetHash);
+    }
+  }
+
   function renderHeroQuote(index, updateHash = true) {
-    if (quotes.length === 0) return;
+    if (quotes.length === 0) {
+      currentQuoteIndex = 0;
+      heroNumber.textContent = "—";
+      heroPrinciple.textContent = activeVolume.title || activeVolume.label;
+      if (heroSdgBadge) heroSdgBadge.hidden = true;
+      heroQuote.hidden = false;
+      heroQuote.textContent = activeVolume.emptyTitle || `${activeVolume.label} quotes are coming soon.`;
+      if (heroBilingualDivider) heroBilingualDivider.hidden = true;
+      if (heroQuoteTa) {
+        heroQuoteTa.textContent = "";
+        heroQuoteTa.classList.remove("is-primary-ta");
+        heroQuoteTa.hidden = true;
+      }
+      heroObservation.textContent = activeVolume.emptyNote || "";
+      slideIndicator.textContent = `${activeVolume.label} • 0 Quotes`;
+      return;
+    }
+
     currentQuoteIndex = (index + quotes.length) % quotes.length;
 
     const item = quotes[currentQuoteIndex];
     const displayNum = formatNumber(currentQuoteIndex + 1);
     const totalNum = formatNumber(quotes.length);
+    const quoteTa = getQuoteTa(item);
 
     heroNumber.textContent = `#${displayNum}`;
     heroPrinciple.textContent = getItemTheme(item);
-    heroQuote.textContent = item.quote;
+    heroQuote.textContent = item.quote || "";
+
+    if (quoteTa && langMode === "both") {
+      heroQuote.hidden = false;
+      if (heroBilingualDivider) heroBilingualDivider.hidden = false;
+      if (heroQuoteTa) {
+        heroQuoteTa.textContent = quoteTa;
+        heroQuoteTa.classList.remove("is-primary-ta");
+        heroQuoteTa.hidden = false;
+      }
+    } else if (quoteTa && langMode === "ta") {
+      heroQuote.hidden = true;
+      if (heroBilingualDivider) heroBilingualDivider.hidden = true;
+      if (heroQuoteTa) {
+        heroQuoteTa.textContent = quoteTa;
+        heroQuoteTa.classList.add("is-primary-ta");
+        heroQuoteTa.hidden = false;
+      }
+    } else {
+      heroQuote.hidden = false;
+      if (heroBilingualDivider) heroBilingualDivider.hidden = true;
+      if (heroQuoteTa) {
+        heroQuoteTa.textContent = "";
+        heroQuoteTa.classList.remove("is-primary-ta");
+        heroQuoteTa.hidden = true;
+      }
+    }
+
     heroObservation.textContent = item.observation || "";
     slideIndicator.textContent = `Slide ${displayNum} / ${totalNum}`;
 
@@ -238,7 +609,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (updateHash) {
-      history.replaceState(null, "", `#quote-${currentQuoteIndex + 1}`);
+      history.replaceState(null, "", buildHash(activeVolumeId, currentQuoteIndex + 1));
     }
   }
 
@@ -250,9 +621,17 @@ document.addEventListener("DOMContentLoaded", () => {
   let sdgFilterRow = null;
 
   function buildFilterBar() {
+    const existingBar = document.getElementById("filter-bar");
+    if (existingBar) existingBar.remove();
+
+    filterStatusText = null;
+    filterSdgCallout = null;
+    filterClearBtn = null;
+    themeFilterRow = null;
+    sdgFilterRow = null;
+
     if (!quotesGrid || !quotesGrid.parentNode || quotes.length === 0) return;
 
-    // Collect theme counts
     const themeCounts = new Map();
     const sdgCounts = new Map();
 
@@ -302,7 +681,7 @@ document.addEventListener("DOMContentLoaded", () => {
     themeGroup.appendChild(themeFilterRow);
     filterBar.appendChild(themeGroup);
 
-    // UN SDG filter group (only if SDG metadata exists)
+    // UN SDG filter group
     if (sortedSdgs.length > 0) {
       const sdgGroup = document.createElement("div");
       sdgGroup.className = "filter-group";
@@ -332,7 +711,7 @@ document.addEventListener("DOMContentLoaded", () => {
       filterBar.appendChild(sdgGroup);
     }
 
-    // Active SDG info & result status bar
+    // Active SDG info, optional bilingual toggle & result status bar
     const statusRow = document.createElement("div");
     statusRow.className = "filter-status-row";
 
@@ -348,19 +727,40 @@ document.addEventListener("DOMContentLoaded", () => {
     filterSdgCallout.hidden = true;
     statusLeft.appendChild(filterSdgCallout);
 
+    const statusRight = document.createElement("div");
+    statusRight.className = "filter-status-right";
+
+    if (volumeHasBilingual(quotes)) {
+      const archiveLangPill = document.createElement("div");
+      archiveLangPill.className = "lang-toggle-pill";
+      archiveLangPill.setAttribute("role", "group");
+      archiveLangPill.setAttribute("aria-label", "Archive language display");
+      archiveLangPill.innerHTML = `
+        <button type="button" class="lang-toggle-btn${langMode === "both" ? " active" : ""}" data-lang-mode="both">Both</button>
+        <button type="button" class="lang-toggle-btn${langMode === "en" ? " active" : ""}" data-lang-mode="en">EN</button>
+        <button type="button" class="lang-toggle-btn${langMode === "ta" ? " active" : ""}" data-lang-mode="ta" lang="ta">தமிழ்</button>
+      `;
+      archiveLangPill.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-lang-mode]");
+        if (!btn) return;
+        setLangMode(btn.dataset.langMode);
+      });
+      statusRight.appendChild(archiveLangPill);
+    }
+
     filterClearBtn = document.createElement("button");
     filterClearBtn.type = "button";
     filterClearBtn.className = "filter-clear-btn";
     filterClearBtn.textContent = "Clear Filters";
     filterClearBtn.hidden = true;
+    statusRight.appendChild(filterClearBtn);
 
     statusRow.appendChild(statusLeft);
-    statusRow.appendChild(filterClearBtn);
+    statusRow.appendChild(statusRight);
     filterBar.appendChild(statusRow);
 
     quotesGrid.parentNode.insertBefore(filterBar, quotesGrid);
 
-    // Event delegation for Theme buttons
     themeFilterRow.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-theme]");
       if (!btn) return;
@@ -370,7 +770,6 @@ document.addEventListener("DOMContentLoaded", () => {
       renderArchive();
     });
 
-    // Event delegation for UN SDG buttons
     if (sdgFilterRow) {
       sdgFilterRow.addEventListener("click", (e) => {
         const btn = e.target.closest("button[data-sdg]");
@@ -382,7 +781,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    // Clear all filters
     filterClearBtn.addEventListener("click", resetAllFilters);
   }
 
@@ -410,6 +808,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderArchive() {
     quotesGrid.innerHTML = "";
+
+    if (quotes.length === 0) {
+      const emptyBox = document.createElement("div");
+      emptyBox.className = "empty-state glass-panel-subtle";
+      emptyBox.innerHTML = `
+        <p class="empty-state-msg">${escapeHtml(activeVolume.emptyTitle || `${activeVolume.label} is coming soon.`)}</p>
+        <p class="quote-item-obs">${escapeHtml(activeVolume.emptyNote || "")}</p>
+      `;
+      quotesGrid.appendChild(emptyBox);
+      return;
+    }
+
     const query = searchQuery.trim().toLowerCase();
     let matchCount = 0;
 
@@ -419,24 +829,35 @@ document.addEventListener("DOMContentLoaded", () => {
       const theme = getItemTheme(item);
       const observation = item.observation || "";
       const batch = item.batch || "";
+      const quoteTa = getQuoteTa(item);
       const itemSdgs = getItemSdgs(item);
       const primarySdg = item.primarySdg || itemSdgs[0] || "";
 
-      // Theme filter
       if (selectedTheme !== "ALL" && theme !== selectedTheme) return;
-
-      // UN SDG filter (matches Primary or Secondary alignment)
       if (selectedSdg !== "ALL" && !itemSdgs.includes(selectedSdg)) return;
 
-      // Free-text search across number, theme, batch, quote, SDG codes, and observation
       if (query) {
-        const searchable = `${num} ${formattedNum} ${theme} ${batch} ${item.quote} ${itemSdgs.join(" ")} ${item.sdgTitle || ""} ${observation}`.toLowerCase();
+        const searchable = `${num} ${formattedNum} ${theme} ${batch} ${item.quote} ${quoteTa} ${item.themeTa || ""} ${item.observationTa || ""} ${itemSdgs.join(" ")} ${item.sdgTitle || ""} ${observation}`.toLowerCase();
         if (!searchable.includes(query)) return;
       }
 
       matchCount++;
 
-      // Build clickable UN SDG pills for card
+      let cardQuoteHtml = "";
+      if (quoteTa && langMode === "both") {
+        cardQuoteHtml = `
+          <blockquote class="quote-item-text">${escapeHtml(item.quote)}</blockquote>
+          <div class="bilingual-divider card-divider" aria-hidden="true"></div>
+          <p class="quote-item-ta" lang="ta">${escapeHtml(quoteTa)}</p>
+        `;
+      } else if (quoteTa && langMode === "ta") {
+        cardQuoteHtml = `
+          <p class="quote-item-ta is-primary-ta" lang="ta">${escapeHtml(quoteTa)}</p>
+        `;
+      } else {
+        cardQuoteHtml = `<blockquote class="quote-item-text">${escapeHtml(item.quote)}</blockquote>`;
+      }
+
       const sdgPillsHtml = itemSdgs.length > 0
         ? `<div class="quote-card-sdgs">${itemSdgs.map((code) => {
             const isPrimary = code === primarySdg;
@@ -454,7 +875,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="quote-item-num">#${formattedNum}</span>
             <span class="quote-item-theme">${escapeHtml(theme)}</span>
           </div>
-          <blockquote class="quote-item-text">${escapeHtml(item.quote)}</blockquote>
+          ${cardQuoteHtml}
         </div>
         <div class="quote-item-footer">
           ${sdgPillsHtml}
@@ -462,7 +883,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       `;
 
-      // Clicking a card's SDG pill filters by that SDG without scrolling away
       article.querySelectorAll(".sdg-pill").forEach((pillBtn) => {
         pillBtn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -474,7 +894,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
 
-      // Clicking the card loads it into the Hero Glassmorphism Stage
       article.addEventListener("click", () => {
         renderHeroQuote(idx, true);
         document.getElementById("featured-stage").scrollIntoView({ behavior: "smooth" });
@@ -483,10 +902,9 @@ document.addEventListener("DOMContentLoaded", () => {
       quotesGrid.appendChild(article);
     });
 
-    // Update filter status summary
     const isFiltered = selectedTheme !== "ALL" || selectedSdg !== "ALL" || query !== "";
     if (filterStatusText) {
-      filterStatusText.textContent = `Showing ${matchCount} of ${quotes.length} quotes`;
+      filterStatusText.textContent = `Showing ${matchCount} of ${quotes.length} quotes (${activeVolume.label})`;
     }
     if (filterSdgCallout) {
       if (selectedSdg !== "ALL") {
@@ -504,7 +922,6 @@ document.addEventListener("DOMContentLoaded", () => {
       filterClearBtn.hidden = !isFiltered;
     }
 
-    // Clean empty state when combined filters match 0 quotes
     if (matchCount === 0) {
       const emptyBox = document.createElement("div");
       emptyBox.className = "empty-state glass-panel-subtle";
@@ -517,14 +934,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function injectStructuredData() {
+  // Initial Schema.org JSON-LD for Vol 1 (rendered on page load for search indexing)
+  function injectStructuredData(sourceQuotes) {
     const schema = {
       "@context": "https://schema.org",
       "@type": "ItemList",
       "name": "Distilled Nature Quotes",
       "description": "Values and principles distilled from natural architecture and living systems, aligned with UN Sustainable Development Goals.",
-      "numberOfItems": quotes.length,
-      "itemListElement": quotes.map((item, idx) => {
+      "numberOfItems": sourceQuotes.length,
+      "itemListElement": sourceQuotes.map((item, idx) => {
         const sdgs = getItemSdgs(item);
         const theme = getItemTheme(item);
         return {
@@ -547,15 +965,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Hero & Archive Controls
-  document.getElementById("prev-btn").addEventListener("click", () => {
+  prevBtn.addEventListener("click", () => {
+    if (quotes.length === 0) return;
     renderHeroQuote(currentQuoteIndex - 1);
   });
 
-  document.getElementById("next-btn").addEventListener("click", () => {
+  nextBtn.addEventListener("click", () => {
+    if (quotes.length === 0) return;
     renderHeroQuote(currentQuoteIndex + 1);
   });
 
-  document.getElementById("random-btn").addEventListener("click", () => {
+  randomBtn.addEventListener("click", () => {
     if (quotes.length <= 1) return;
     let rand = currentQuoteIndex;
     while (rand === currentQuoteIndex) {
@@ -564,23 +984,34 @@ document.addEventListener("DOMContentLoaded", () => {
     renderHeroQuote(rand);
   });
 
-  document.getElementById("switch-bg-btn").addEventListener("click", () => {
-    currentBgIndex = (currentBgIndex + 1) % images.length;
+  switchBgBtn.addEventListener("click", () => {
+    const poolSize = Math.max(images.length, defaultImages.length);
+    if (poolSize === 0) return;
+    currentBgIndex = (currentBgIndex + 1) % poolSize;
     setBackgroundImage(currentBgIndex);
   });
 
-  document.getElementById("copy-btn").addEventListener("click", () => {
+  copyBtn.addEventListener("click", () => {
     const item = quotes[currentQuoteIndex];
     if (!item) return;
+    const quoteTa = getQuoteTa(item);
+    let bodyText = item.quote || "";
+    if (quoteTa && langMode === "ta") {
+      bodyText = quoteTa;
+    } else if (quoteTa && langMode === "both") {
+      bodyText = `${item.quote}\n${quoteTa}`;
+    }
     const sdgTag = item.primarySdg ? ` | UN ${item.primarySdg}` : "";
-    const textToCopy = `#${formatNumber(currentQuoteIndex + 1)} — ${item.quote} (${getItemTheme(item)}${sdgTag} — Distilled Nature Quotes)`;
-    navigator.clipboard.writeText(textToCopy).then(() => {
-      copyFeedback.textContent = "Copied!";
-      setTimeout(() => { copyFeedback.textContent = ""; }, 2000);
-    });
+    const textToCopy = `#${formatNumber(currentQuoteIndex + 1)} (${activeVolume.label}) — ${bodyText} (${getItemTheme(item)}${sdgTag} — Distilled Nature Quotes)`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        copyFeedback.textContent = "Copied!";
+        setTimeout(() => { copyFeedback.textContent = ""; }, 2000);
+      }).catch(() => {});
+    }
   });
 
-  document.getElementById("jump-btn").addEventListener("click", () => {
+  jumpBtn.addEventListener("click", () => {
     const target = parseInt(jumpInput.value, 10);
     if (!isNaN(target) && target >= 1 && target <= quotes.length) {
       renderHeroQuote(target - 1);
@@ -589,7 +1020,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   jumpInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") document.getElementById("jump-btn").click();
+    if (e.key === "Enter") jumpBtn.click();
   });
 
   searchInput.addEventListener("input", (e) => {
@@ -599,38 +1030,57 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeModal();
-    if (document.activeElement.tagName === "INPUT" || !infoModal.hidden) return;
+    if (document.activeElement.tagName === "INPUT" || !infoModal.hidden || quotes.length === 0) return;
     if (e.key === "ArrowRight") renderHeroQuote(currentQuoteIndex + 1);
     if (e.key === "ArrowLeft") renderHeroQuote(currentQuoteIndex - 1);
   });
 
-  // Update search placeholder to hint UN SDG searchability
   if (searchInput) {
-    searchInput.placeholder = "Search quotes, themes, or UN SDGs (e.g. SDG 15, forest)...";
+    searchInput.placeholder = "Search quotes, themes, Tamil, or UN SDGs (e.g. SDG 15)...";
   }
 
-  mountBannerLiveCounter(quotes.length);
-  totalCountNav.textContent = quotes.length;
-  jumpInput.max = quotes.length;
-  jumpInput.placeholder = `1 - ${quotes.length}`;
+  // Parse initial URL hash (#quote-N, #vol-2, or #vol-2-quote-N)
+  const rawHash = window.location.hash || "";
+  const volQuoteMatch = rawHash.match(/^#(vol-\d+)-quote-(\d+)$/);
+  const volOnlyMatch = rawHash.match(/^#(vol-\d+)$/);
+  const legacyQuoteMatch = rawHash.match(/^#quote-(\d+)$/);
 
-  const hashMatch = window.location.hash.match(/^#quote-(\d+)$/);
-  const startIdx = hashMatch ? Math.max(0, Math.min(quotes.length - 1, parseInt(hashMatch[1], 10) - 1)) : 0;
+  let startVolId = volumeList[0].id;
+  let startQuoteIdx = 0;
+  let shouldScrollToStage = false;
 
-  setBackgroundImage(0);
-  renderHeroQuote(startIdx, false);
-  buildFilterBar();
-  renderArchive();
-  injectStructuredData();
+  if (volQuoteMatch && volumeList.some((v) => v.id === volQuoteMatch[1])) {
+    startVolId = volQuoteMatch[1];
+    startQuoteIdx = Math.max(0, parseInt(volQuoteMatch[2], 10) - 1);
+    shouldScrollToStage = true;
+  } else if (volOnlyMatch && volumeList.some((v) => v.id === volOnlyMatch[1])) {
+    startVolId = volOnlyMatch[1];
+    startQuoteIdx = 0;
+    shouldScrollToStage = true;
+  } else if (legacyQuoteMatch) {
+    startVolId = volumeList[0].id;
+    startQuoteIdx = Math.max(0, parseInt(legacyQuoteMatch[1], 10) - 1);
+    shouldScrollToStage = true;
+  }
 
-  if (hashMatch) {
-    document.getElementById("featured-stage").scrollIntoView();
-  } else {
-    if ("scrollRestoration" in history) {
-      history.scrollRestoration = "manual";
+  // Initialize Page
+  mountBannerLiveCounter(getGrandTotalCount());
+  renderVolumeTabs();
+  injectStructuredData(defaultQuotes);
+
+  switchVolume(startVolId, startQuoteIdx, false).then(() => {
+    if (shouldScrollToStage) {
+      const targetEl = volOnlyMatch
+        ? document.getElementById("quote-workspace")
+        : document.getElementById("featured-stage");
+      if (targetEl) targetEl.scrollIntoView();
+    } else {
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      window.scrollTo(0, 0);
     }
-    window.scrollTo(0, 0);
-  }
+  });
 
   // Show Back-to-Top button only after scrolling past the hero banner
   const backToTopBtn = document.getElementById("back-to-top");
