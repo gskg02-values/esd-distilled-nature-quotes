@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 
-<meta name="google-site-verification" content="LNRCafdOTE7wh8kVDu8YDLAdte6E6gQmjBfhPYm5aQQ" />
-  
+  <meta name="google-site-verification" content="LNRCafdOTE7wh8kVDu8YDLAdte6E6gQmjBfhPYm5aQQ" />
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -33,10 +33,10 @@
   <meta name="twitter:description" content="Not written to praise beauty, but to think GREEN toward building GREEN SKILLS — 205+ principles decoded from living nature and mapped to UN SDGs.">
   <meta name="twitter:image" content="https://gskg02-values.github.io/esd-distilled-nature-quotes/assets/images/main-banner.jpg">
 
-  <!-- Fonts -->
+  <!-- Fonts (includes Noto Serif/Sans Tamil for bilingual volumes) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -96,10 +96,13 @@
     </div>
   </div>
 
-  <!-- Slide Control Header -->
+  <!-- Slide Control Header (with Volume Tabs) -->
   <header id="quote-workspace" class="site-header">
     <div class="header-inner">
       <a href="#top" class="brand-title">DISTILLED NATURE QUOTES</a>
+
+      <!-- Volume Tabs (Populated dynamically from js/volumes.js) -->
+      <div id="volume-tabs" class="volume-tabs" role="tablist" aria-label="Quote Volumes"></div>
 
       <nav class="header-nav" aria-label="Quote Navigation">
         <a href="#featured-stage" class="nav-link">Slide View</a>
@@ -116,6 +119,15 @@
   <main>
     <!-- Compact Landscape Glassmorphism Quote Slide -->
     <section id="featured-stage" class="hero-section" aria-label="Featured Distilled Quote">
+      <!-- Optional Bilingual Display Toggle (Shown automatically only on bilingual volumes) -->
+      <div id="lang-toggle-bar" class="lang-toggle-bar" role="group" aria-label="Language display mode" hidden>
+        <div class="lang-toggle-pill">
+          <button type="button" class="lang-toggle-btn active" data-lang-mode="both">Both</button>
+          <button type="button" class="lang-toggle-btn" data-lang-mode="en">EN</button>
+          <button type="button" class="lang-toggle-btn" data-lang-mode="ta" lang="ta">தமிழ்</button>
+        </div>
+      </div>
+
       <div class="glass-card">
 
         <!-- Left Column: Distilled Quote & Controls -->
@@ -131,6 +143,10 @@
           <blockquote id="hero-quote" class="hero-quote-text">
             Loading distilled value...
           </blockquote>
+
+          <!-- Optional Bilingual Tamil Slot (Hidden automatically when entry has no Tamil) -->
+          <div id="hero-bilingual-divider" class="bilingual-divider" aria-hidden="true" hidden></div>
+          <p id="hero-quote-ta" class="hero-quote-ta" lang="ta" hidden></p>
 
           <p id="hero-observation" class="hero-observation">
             Nature's observation note appears here.
@@ -172,7 +188,7 @@
       <div class="archive-header glass-panel-subtle">
         <div>
           <h2 class="archive-title">Values Distilled from Nature</h2>
-          <p class="archive-subtitle">
+          <p id="archive-subtitle" class="archive-subtitle">
             Observations decoded from living systems — aligned with UN Sustainable Development Goals and Education for Sustainable Development (ESD).
           </p>
         </div>
@@ -187,7 +203,7 @@
         </div>
       </div>
 
-      <!-- Every quote from datas.js renders here on page load for Google Search -->
+      <!-- Every quote from active volume renders here -->
       <div id="quotes-grid" class="quotes-grid"></div>
 
       <noscript>
@@ -216,8 +232,9 @@
     &uarr;
   </a>
 
-  <!-- Load Quote Data First, Then Application Logic -->
+  <!-- Load Core Data (Vol 1 + Shared Config), Volume Manifest, Then Application Logic -->
   <script src="js/datas.js"></script>
+  <script src="js/volumes.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
