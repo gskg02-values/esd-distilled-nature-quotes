@@ -178,6 +178,89 @@ body {
   transform: translateY(-1px);
 }
 
+
+a.banner-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.banner-tab-sdg {
+  background: rgba(21, 56, 40, 0.92);
+  border-color: var(--brand-gold);
+  color: var(--brand-gold);
+}
+
+.banner-tab-sdg:hover {
+  background: var(--tab-yellow-green);
+  color: var(--text-light);
+  border-color: rgba(234, 232, 206, 0.72);
+}
+
+.sdg17-exclusive-section {
+  scroll-margin-top: 1.5rem;
+}
+
+/* Uniform card layout, top-locked SDG headers & consistent quote baselines */
+.sdg17-exclusive-section .sdg17q-wrap .sdg17q-card {
+  justify-content: flex-start;
+  gap: 1.15rem;
+}
+
+.sdg17-exclusive-section .sdg17q-wrap .sdg17q-card-top {
+  align-items: flex-start;
+  min-height: 5.25rem; /* ~84px: matches 3-line titles like SDG 09, 12 & 16 */
+}
+
+.sdg17-exclusive-section .sdg17q-wrap .sdg17q-badge-group {
+  flex: 1;
+  align-items: flex-start; /* Locks every logo flush with the top edge */
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.sdg17-exclusive-section .sdg17q-wrap .sdg17q-meta-stack {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Strict uniform 58×58px square tile with sharp 90° corners */
+.sdg17-exclusive-section .sdg17q-wrap .sdg17q-icon {
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  min-height: 58px;
+  max-width: 58px;
+  max-height: 58px;
+  flex: 0 0 58px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  margin: 0;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border-radius: 0;
+  border: none;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
+}
+
+/* Mobile sizing: keep uniform 50×50px square without extra header gap */
+@media (max-width: 720px) {
+  .sdg17-exclusive-section .sdg17q-wrap .sdg17q-card-top {
+    min-height: 0;
+  }
+
+  .sdg17-exclusive-section .sdg17q-wrap .sdg17q-icon {
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+    min-height: 50px;
+    max-width: 50px;
+    max-height: 50px;
+    flex: 0 0 50px;
+  }
+}
+
 /* Right Stack & Live Quote Counter (Directly Below Top-Right Tabs) */
 .banner-right-stack {
   display: flex;
@@ -1230,6 +1313,182 @@ input:disabled {
 
 
 /* =========================================================
+   5C. INTERGENERATIONAL 17-SDG WHEEL (BELOW HERO BANNER)
+   Botanical glassmorphism theme override — zero edits needed
+   to js/intergenerational-sdg-wheel.js
+   ========================================================= */
+.igw-host-section {
+  position: relative;
+  z-index: 2;
+  scroll-margin-top: 1rem;
+}
+
+#intergenerational-sdg-wheel .igw-section {
+  --igw-bg: #13261b;
+  --igw-surface: rgba(14, 29, 20, 0.86);
+  --igw-ink: var(--text-light);
+  --igw-muted: var(--text-soft);
+  --igw-accent: var(--brand-gold);
+  --igw-border: rgba(234, 232, 206, 0.28);
+  --igw-track: rgba(227, 196, 90, 0.42);
+  --igw-idle-bg: rgba(20, 42, 29, 0.9);
+  --igw-idle-ink: rgba(234, 232, 206, 0.84);
+
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 0.65rem;
+  background: transparent;
+  border-top: none;
+  border-bottom: none;
+  font-family: var(--font-sans);
+  color: var(--text-light);
+}
+
+#intergenerational-sdg-wheel .igw-inner {
+  max-width: 100%;
+  background: rgba(16, 32, 22, 0.66);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  padding: 2.1rem 2.25rem 2.25rem;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+}
+
+#intergenerational-sdg-wheel .igw-top {
+  border-bottom: 1px solid rgba(227, 196, 90, 0.3);
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.65rem;
+}
+
+#intergenerational-sdg-wheel .igw-kicker {
+  color: var(--brand-gold);
+  letter-spacing: 0.16em;
+}
+
+#intergenerational-sdg-wheel .igw-title-en {
+  font-family: var(--font-serif);
+  color: var(--text-light);
+  letter-spacing: 0.06em;
+}
+
+#intergenerational-sdg-wheel .igw-title-ta {
+  font-family: var(--font-tamil-sans);
+  color: var(--text-soft);
+  line-height: 1.6;
+}
+
+/* Language pill toggle & action buttons matched to site controls */
+#intergenerational-sdg-wheel .igw-btn-group {
+  background: rgba(11, 24, 17, 0.68);
+  border: 1px solid rgba(234, 232, 206, 0.3);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 3px;
+}
+
+#intergenerational-sdg-wheel .igw-btn {
+  border: none;
+  border-radius: 999px;
+  color: var(--text-soft);
+  font-family: var(--font-tamil-sans), var(--font-sans);
+  font-size: 0.76rem;
+  padding: 0.4rem 0.88rem;
+}
+
+#intergenerational-sdg-wheel .igw-btn + .igw-btn {
+  border-left: none;
+}
+
+#intergenerational-sdg-wheel .igw-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-light);
+}
+
+#intergenerational-sdg-wheel .igw-btn[aria-pressed="true"] {
+  background: var(--tab-yellow-green);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+#intergenerational-sdg-wheel .igw-action-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  color: var(--text-light);
+  font-size: 0.76rem;
+  padding: 0.44rem 0.85rem;
+}
+
+#intergenerational-sdg-wheel .igw-action-btn:hover {
+  background: var(--tab-yellow-green);
+  border-color: rgba(227, 196, 90, 0.72);
+  color: #ffffff;
+}
+
+/* Circular wheel stage — fits cleanly inside glass card on all screen sizes */
+#intergenerational-sdg-wheel .igw-stage {
+  width: min(calc(100vw - 5rem), 560px);
+  height: min(calc(100vw - 5rem), 560px);
+}
+
+/* Keep official UN SDG square tiles razor-sharp 90° corners */
+#intergenerational-sdg-wheel .igw-spot-icon,
+#intergenerational-sdg-wheel .igw-sdg-tile,
+#intergenerational-sdg-wheel .igw-sdg-tile-img {
+  border-radius: 0;
+}
+
+#intergenerational-sdg-wheel .igw-sdg-tile {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+#intergenerational-sdg-wheel .igw-still-grid {
+  background: rgba(14, 29, 20, 0.9);
+  border: 2px solid rgba(227, 196, 90, 0.34);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+/* Tamil typography inside spotlight, caption & readout */
+#intergenerational-sdg-wheel .igw-spot-syn-ta,
+#intergenerational-sdg-wheel .igw-spot-goal-ta {
+  font-family: var(--font-tamil-sans);
+}
+
+#intergenerational-sdg-wheel .igw-orbit-caption {
+  border-top: 1px solid rgba(227, 196, 90, 0.28);
+  border-bottom: 1px solid rgba(227, 196, 90, 0.28);
+}
+
+#intergenerational-sdg-wheel .igw-cap-en-title {
+  font-family: var(--font-serif);
+  color: var(--brand-gold);
+}
+
+#intergenerational-sdg-wheel .igw-cap-ta-title,
+#intergenerational-sdg-wheel .igw-cap-ta-sub {
+  font-family: var(--font-tamil-sans);
+}
+
+#intergenerational-sdg-wheel .igw-strip-cell {
+  border-radius: 4px;
+}
+
+#intergenerational-sdg-wheel .igw-readout {
+  background: rgba(11, 24, 17, 0.62);
+  border: 1px solid rgba(234, 232, 206, 0.24);
+  border-left: 5px solid var(--read-color, var(--brand-gold));
+  border-radius: 12px;
+}
+
+#intergenerational-sdg-wheel .igw-readout-ta {
+  font-family: var(--font-tamil-serif);
+  color: var(--text-soft);
+  line-height: 1.72;
+}
+
+
+/* =========================================================
    6. TABLET & MOBILE RESPONSIVE ADJUSTMENTS
    ========================================================= */
 @media (max-width: 900px) {
@@ -1498,5 +1757,19 @@ input:disabled {
 
   .hero-controls {
     margin-bottom: 1rem;
+  }
+
+  #intergenerational-sdg-wheel .igw-section {
+    padding: 1.25rem 1rem 0.5rem;
+  }
+
+  #intergenerational-sdg-wheel .igw-inner {
+    padding: 1.35rem 1rem 1.5rem;
+    border-radius: 16px;
+  }
+
+  #intergenerational-sdg-wheel .igw-stage {
+    width: min(calc(100vw - 4.25rem), 460px);
+    height: min(calc(100vw - 4.25rem), 460px);
   }
 }
