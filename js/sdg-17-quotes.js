@@ -13,7 +13,7 @@
  *   <script src="js/sdg-17-quotes.js" defer></script>
  *
  * Place all 17 official SDG icons in:
- *   assets/sdg/sdg-01.jpg  through  assets/sdg/sdg-17.jpg
+ *   assets/sdg/sdg-01.webp  through  assets/sdg/sdg-17.webp
  * ============================================================================
  */
 
@@ -25,7 +25,7 @@
     "id": 1,
     "sdg": "SDG 01",
     "color": "#E5243B",
-    "icon": "assets/sdg/sdg-01.jpg",
+    "icon": "assets/sdg/sdg-01.webp",
     "en": {
       "title": "No Poverty",
       "line1": "lift every hand,",
@@ -43,7 +43,7 @@
     "id": 2,
     "sdg": "SDG 02",
     "color": "#DDA63A",
-    "icon": "assets/sdg/sdg-02.jpg",
+    "icon": "assets/sdg/sdg-02.webp",
     "en": {
       "title": "Zero Hunger",
       "line1": "plant the seed,",
@@ -61,7 +61,7 @@
     "id": 3,
     "sdg": "SDG 03",
     "color": "#4C9F38",
-    "icon": "assets/sdg/sdg-03.jpg",
+    "icon": "assets/sdg/sdg-03.webp",
     "en": {
       "title": "Good Health and Well-Being",
       "line1": "breathe clean air,",
@@ -79,7 +79,7 @@
     "id": 4,
     "sdg": "SDG 04",
     "color": "#C5192D",
-    "icon": "assets/sdg/sdg-04.jpg",
+    "icon": "assets/sdg/sdg-04.webp",
     "en": {
       "title": "Quality Education",
       "line1": "dare to know,",
@@ -97,7 +97,7 @@
     "id": 5,
     "sdg": "SDG 05",
     "color": "#FF3A21",
-    "icon": "assets/sdg/sdg-05.jpg",
+    "icon": "assets/sdg/sdg-05.webp",
     "en": {
       "title": "Gender Equality",
       "line1": "stand up tall,",
@@ -115,7 +115,7 @@
     "id": 6,
     "sdg": "SDG 06",
     "color": "#26BDE2",
-    "icon": "assets/sdg/sdg-06.jpg",
+    "icon": "assets/sdg/sdg-06.webp",
     "en": {
       "title": "Clean Water and Sanitation",
       "line1": "save each drop,",
@@ -133,7 +133,7 @@
     "id": 7,
     "sdg": "SDG 07",
     "color": "#FCC30B",
-    "icon": "assets/sdg/sdg-07.jpg",
+    "icon": "assets/sdg/sdg-07.webp",
     "en": {
       "title": "Affordable and Clean Energy",
       "line1": "catch the breeze,",
@@ -151,7 +151,7 @@
     "id": 8,
     "sdg": "SDG 08",
     "color": "#A21942",
-    "icon": "assets/sdg/sdg-08.jpg",
+    "icon": "assets/sdg/sdg-08.webp",
     "en": {
       "title": "Decent Work and Economic Growth",
       "line1": "help skills thrive,",
@@ -169,7 +169,7 @@
     "id": 9,
     "sdg": "SDG 09",
     "color": "#FD6925",
-    "icon": "assets/sdg/sdg-09.jpg",
+    "icon": "assets/sdg/sdg-09.webp",
     "en": {
       "title": "Industry, Innovation and Infrastructure",
       "line1": "build it smart,",
@@ -187,7 +187,7 @@
     "id": 10,
     "sdg": "SDG 10",
     "color": "#DD1367",
-    "icon": "assets/sdg/sdg-10.jpg",
+    "icon": "assets/sdg/sdg-10.webp",
     "en": {
       "title": "Reduced Inequalities",
       "line1": "save a seat,",
@@ -205,7 +205,7 @@
     "id": 11,
     "sdg": "SDG 11",
     "color": "#FD9D24",
-    "icon": "assets/sdg/sdg-11.jpg",
+    "icon": "assets/sdg/sdg-11.webp",
     "en": {
       "title": "Sustainable Cities and Communities",
       "line1": "room to roam,",
@@ -223,7 +223,7 @@
     "id": 12,
     "sdg": "SDG 12",
     "color": "#BF8B2E",
-    "icon": "assets/sdg/sdg-12.jpg",
+    "icon": "assets/sdg/sdg-12.webp",
     "en": {
       "title": "Responsible Consumption and Production",
       "line1": "skip the mess,",
@@ -241,7 +241,7 @@
     "id": 13,
     "sdg": "SDG 13",
     "color": "#3F7E44",
-    "icon": "assets/sdg/sdg-13.jpg",
+    "icon": "assets/sdg/sdg-13.webp",
     "en": {
       "title": "Climate Action",
       "line1": "cool the skies,",
@@ -259,7 +259,7 @@
     "id": 14,
     "sdg": "SDG 14",
     "color": "#0A97D9",
-    "icon": "assets/sdg/sdg-14.jpg",
+    "icon": "assets/sdg/sdg-14.webp",
     "en": {
       "title": "Life Below Water",
       "line1": "guard the deep,",
@@ -277,7 +277,7 @@
     "id": 15,
     "sdg": "SDG 15",
     "color": "#56C02B",
-    "icon": "assets/sdg/sdg-15.jpg",
+    "icon": "assets/sdg/sdg-15.webp",
     "en": {
       "title": "Life on Land",
       "line1": "let forests sing,",
@@ -295,7 +295,7 @@
     "id": 16,
     "sdg": "SDG 16",
     "color": "#00689D",
-    "icon": "assets/sdg/sdg-16.jpg",
+    "icon": "assets/sdg/sdg-16.webp",
     "en": {
       "title": "Peace, Justice and Strong Institutions",
       "line1": "stand for truth,",
@@ -313,7 +313,7 @@
     "id": 17,
     "sdg": "SDG 17",
     "color": "#19486A",
-    "icon": "assets/sdg/sdg-17.jpg",
+    "icon": "assets/sdg/sdg-17.webp",
     "en": {
       "title": "Partnerships for the Goals",
       "line1": "join the crew,",
@@ -806,7 +806,7 @@
 
     const cardsHtml = SDG_17_QUOTES.map(function (item) {
       const iconPath = opts.iconBase
-        ? opts.iconBase.replace(/\/$/, "") + "/sdg-" + String(item.id).padStart(2, "0") + ".jpg"
+        ? opts.iconBase.replace(/\/$/, "") + "/sdg-" + String(item.id).padStart(2, "0") + ".webp"
         : item.icon;
 
       const iconHtml = opts.showIcons

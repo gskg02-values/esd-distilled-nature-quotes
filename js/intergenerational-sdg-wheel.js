@@ -11,8 +11,8 @@
  *
  * ACTUAL UN SDG LOGOS (ENABLED BY DEFAULT):
  *   Place your 17 official UN SDG logo files at:
- *     assets/sdg/sdg-01.jpg  ...  assets/sdg/sdg-17.jpg
- *   (Or set data-icon-base="your/folder/" and data-icon-ext="jpg" on the div.
+ *     assets/sdg/sdg-01.webp  ...  assets/sdg/sdg-17.webp
+ *   (Or set data-icon-base="your/folder/" and data-icon-ext="webp" on the div.
  *    If any logo file is not found, the tile gracefully shows its SDG badge.)
  *
  * OPTIONAL HTML ATTRIBUTES ON THE CONTAINER DIV:
@@ -20,8 +20,8 @@
  *   data-theme="light"            -> "light" (warm cream, default) | "dark"
  *   data-step-ms="1150"           -> Milliseconds per SDG pop (default: 1150)
  *   data-show-icons="true"        -> "true" (default) | "false"
- *   data-icon-base="assets/sdg/"  -> Folder containing sdg-01.jpg .. sdg-17.jpg
- *   data-icon-ext="jpg"           -> File extension (default: "jpg", e.g. "png" or "webp")
+ *   data-icon-base="assets/sdg/"  -> Folder containing sdg-01.webp .. sdg-17.webp
+ *   data-icon-ext="webp"           -> File extension (default: "jpg", e.g. "png" or "webp")
  *
  * MANUAL MOUNT (OPTIONAL):
  *   window.mountIntergenerationalWheel("#custom-id", {
@@ -44,7 +44,7 @@
     "letter": "I",
     "color": "#E5243B",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-01.jpg",
+    "icon": "assets/sdg/sdg-01.webp",
     "en": {
       "synonym": "Income dignity",
       "goal": "No Poverty"
@@ -60,7 +60,7 @@
     "letter": "N",
     "color": "#DDA63A",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-02.jpg",
+    "icon": "assets/sdg/sdg-02.webp",
     "en": {
       "synonym": "Nourished lives",
       "goal": "Zero Hunger"
@@ -76,7 +76,7 @@
     "letter": "T",
     "color": "#4C9F38",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-03.jpg",
+    "icon": "assets/sdg/sdg-03.webp",
     "en": {
       "synonym": "Thriving health",
       "goal": "Good Health and Well-Being"
@@ -92,7 +92,7 @@
     "letter": "E",
     "color": "#C5192D",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-04.jpg",
+    "icon": "assets/sdg/sdg-04.webp",
     "en": {
       "synonym": "Education for all",
       "goal": "Quality Education"
@@ -108,7 +108,7 @@
     "letter": "R",
     "color": "#FF3A21",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-05.jpg",
+    "icon": "assets/sdg/sdg-05.webp",
     "en": {
       "synonym": "Respect & equal rights",
       "goal": "Gender Equality"
@@ -124,7 +124,7 @@
     "letter": "G",
     "color": "#26BDE2",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-06.jpg",
+    "icon": "assets/sdg/sdg-06.webp",
     "en": {
       "synonym": "Groundwater & pure streams",
       "goal": "Clean Water and Sanitation"
@@ -140,7 +140,7 @@
     "letter": "E",
     "color": "#FCC30B",
     "ink": "#1C1917",
-    "icon": "assets/sdg/sdg-07.jpg",
+    "icon": "assets/sdg/sdg-07.webp",
     "en": {
       "synonym": "Energy that stays clean",
       "goal": "Affordable and Clean Energy"
@@ -156,7 +156,7 @@
     "letter": "N",
     "color": "#A21942",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-08.jpg",
+    "icon": "assets/sdg/sdg-08.webp",
     "en": {
       "synonym": "Noble, fair work",
       "goal": "Decent Work and Economic Growth"
@@ -172,7 +172,7 @@
     "letter": "E",
     "color": "#FD6925",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-09.jpg",
+    "icon": "assets/sdg/sdg-09.webp",
     "en": {
       "synonym": "Eco-smart innovation",
       "goal": "Industry, Innovation and Infrastructure"
@@ -188,7 +188,7 @@
     "letter": "R",
     "color": "#DD1367",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-10.jpg",
+    "icon": "assets/sdg/sdg-10.webp",
     "en": {
       "synonym": "Reduced inequalities",
       "goal": "Reduced Inequalities"
@@ -204,7 +204,7 @@
     "letter": "A",
     "color": "#FD9D24",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-11.jpg",
+    "icon": "assets/sdg/sdg-11.webp",
     "en": {
       "synonym": "Alive, green cities",
       "goal": "Sustainable Cities and Communities"
@@ -220,7 +220,7 @@
     "letter": "T",
     "color": "#BF8B2E",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-12.jpg",
+    "icon": "assets/sdg/sdg-12.webp",
     "en": {
       "synonym": "Thoughtful consumption",
       "goal": "Responsible Consumption and Production"
@@ -236,7 +236,7 @@
     "letter": "I",
     "color": "#3F7E44",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-13.jpg",
+    "icon": "assets/sdg/sdg-13.webp",
     "en": {
       "synonym": "Immediate climate action",
       "goal": "Climate Action"
@@ -252,7 +252,7 @@
     "letter": "O",
     "color": "#0A97D9",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-14.jpg",
+    "icon": "assets/sdg/sdg-14.webp",
     "en": {
       "synonym": "Oceans kept thriving",
       "goal": "Life Below Water"
@@ -268,7 +268,7 @@
     "letter": "N",
     "color": "#56C02B",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-15.jpg",
+    "icon": "assets/sdg/sdg-15.webp",
     "en": {
       "synonym": "Nature guarded on land",
       "goal": "Life on Land"
@@ -284,7 +284,7 @@
     "letter": "A",
     "color": "#00689D",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-16.jpg",
+    "icon": "assets/sdg/sdg-16.webp",
     "en": {
       "synonym": "Accountable peace & justice",
       "goal": "Peace, Justice and Strong Institutions"
@@ -300,7 +300,7 @@
     "letter": "L",
     "color": "#19486A",
     "ink": "#FFFFFF",
-    "icon": "assets/sdg/sdg-17.jpg",
+    "icon": "assets/sdg/sdg-17.webp",
     "en": {
       "synonym": "Linked hands worldwide",
       "goal": "Partnerships for the Goals"
@@ -757,7 +757,7 @@
         justify-content: center;
         gap: clamp(3px, 0.9vw, 6px);
       }
-      /* Enlarged sharp 90-degree square tiles sized cleanly for actual UN SDG .jpg logos */
+      /* Enlarged sharp 90-degree square tiles sized cleanly for actual UN SDG .webp logos */
       .igw-sdg-tile {
         position: relative;
         width: clamp(32px, 9.6vw, 61px);
@@ -790,7 +790,7 @@
         display: block;
         z-index: 2;
       }
-      /* Fallback SDG badge visible only if .jpg logo is missing or icons disabled */
+      /* Fallback SDG badge visible only if .webp logo is missing or icons disabled */
       .igw-sdg-tile-fallback {
         display: flex;
         flex-direction: column;
@@ -986,7 +986,7 @@
         stepMs: Number.isFinite(stepMsAttr) && stepMsAttr >= 300 ? stepMsAttr : 1150,
         showIcons: showIconsAttr === null ? true : showIconsAttr !== "false",
         iconBase: container.getAttribute("data-icon-base") || "",
-        iconExt: (container.getAttribute("data-icon-ext") || "jpg").replace(/^\./, "")
+        iconExt: (container.getAttribute("data-icon-ext") || "webp").replace(/^\./, "")
       },
       options || {}
     );
@@ -999,7 +999,7 @@
       if (opts.iconBase) {
         return opts.iconBase.replace(/\/$/, "") + "/sdg-" + numStr + "." + opts.iconExt;
       }
-      if (opts.iconExt && opts.iconExt !== "jpg") {
+      if (opts.iconExt && opts.iconExt !== "webp") {
         return "assets/sdg/sdg-" + numStr + "." + opts.iconExt;
       }
       return item.icon;
