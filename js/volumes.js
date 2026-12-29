@@ -46,7 +46,7 @@ const VOLUMES = [
     title: "Upcoming Volume (EN + தமிழ்)",
     subtitle: "Future bilingual collection of nature-distilled principles — aligned with UN Sustainable Development Goals and Education for Sustainable Development (ESD).",
     file: "js/vol-3.js",
-    count: 0,
+    count: 100,
     images: [
       "assets/images/vol-3/hero-image-1.jpg",
       "assets/images/vol-3/hero-image-2.jpg",
